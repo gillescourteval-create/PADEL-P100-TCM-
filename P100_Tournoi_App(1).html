@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>P100 Padel — Tournoi 25/04/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1a7a4a;
+  --green-light: #d6f0e0;
+  --green-dark: #0d4a2c;
+  --blue: #1a3a6a;
+  --blue-light: #dce8f8;
+  --gold: #c8922a;
+  --gold-light: #fff3d6;
+  --red: #cc2200;
+  --red-light: #ffeeeb;
+  --orange: #b85c00;
+  --orange-light: #fff0dc;
+  --gray: #f4f4f2;
+  --gray-mid: #e8e8e4;
+  --gray-dark: #888;
+  --text: #1a1a18;
+  --text-muted: #666;
+  --white: #fff;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font); background: #f0f0ec; color: var(--text); min-height: 100vh; }
+
+/* NAV */
+nav { background: var(--green-dark); color: white; padding: 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.nav-inner { display: flex; align-items: stretch; max-width: 900px; margin: 0 auto; }
+.nav-brand { padding: 14px 20px; font-size: 15px; font-weight: 600; letter-spacing: -0.3px; border-right: 1px solid rgba(255,255,255,0.1); white-space: nowrap; }
+.nav-brand span { font-size: 11px; font-weight: 400; opacity: 0.7; display: block; margin-top: 1px; font-family: var(--mono); }
+.nav-tabs { display: flex; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { padding: 0 16px; font-size: 13px; font-weight: 500; opacity: 0.6; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; border-bottom: 3px solid transparent; transition: all 0.15s; user-select: none; }
+.nav-tab:hover { opacity: 0.85; background: rgba(255,255,255,0.05); }
+.nav-tab.active { opacity: 1; border-bottom-color: #4dd98a; }
+.nav-tab .tab-icon { font-size: 14px; }
+
+/* PAGES */
+.page { display: none; max-width: 900px; margin: 0 auto; padding: 16px; }
+.page.active { display: block; }
+
+/* CARDS */
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+.card-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; background: var(--gray); border-bottom: 1px solid var(--gray-mid); }
+.card-header h3 { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.3px; text-transform: uppercase; }
+.card-body { padding: 16px; }
+
+/* SCORE INPUT — core feature */
+.match-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; transition: transform 0.1s; }
+.match-card:active { transform: scale(0.99); }
+.match-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--green-dark); color: white; }
+.match-label { font-family: var(--mono); font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 4px; }
+.match-tour { font-size: 12px; opacity: 0.8; flex: 1; }
+.match-time { font-family: var(--mono); font-size: 12px; opacity: 0.7; }
+.match-status-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+.match-status-dot.done { background: #4dd98a; }
+.match-status-dot.live { background: #ffd700; animation: pulse 1.5s infinite; }
+
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+.match-body { padding: 12px 14px; }
+.match-teams { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 8px; align-items: center; }
+.team-name { font-size: 14px; font-weight: 500; line-height: 1.3; }
+.team-name.right { text-align: right; }
+.score-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.score-display { display: flex; gap: 4px; align-items: center; }
+.score-num { font-family: var(--mono); font-size: 22px; font-weight: 500; width: 32px; text-align: center; background: var(--gray); border-radius: 6px; padding: 4px 0; cursor: pointer; user-select: none; transition: background 0.1s; }
+.score-num:active { background: var(--green-light); }
+.score-sep { font-size: 18px; color: var(--gray-dark); font-weight: 300; }
+.score-btns { display: flex; gap: 6px; margin-top: 8px; }
+.btn-score { padding: 8px 14px; font-size: 13px; font-weight: 500; border: none; border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font); transition: all 0.1s; }
+.btn-score:active { transform: scale(0.96); }
+.btn-validate { background: var(--green); color: white; flex: 1; }
+.btn-validate:disabled { background: var(--gray-mid); color: var(--gray-dark); }
+.btn-reset { background: var(--gray); color: var(--text-muted); padding: 8px 12px; }
+
+.winner-banner { background: var(--green-light); border-top: 1px solid #a8dfc0; padding: 8px 14px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--green-dark); }
+.winner-banner .trophy { font-size: 14px; }
+
+/* SCORE TAPPER — big buttons for quick input */
+.score-tapper { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--gray-mid); }
+.tap-side { display: flex; flex-direction: column; align-items: center; padding: 14px 10px; gap: 6px; cursor: pointer; user-select: none; transition: background 0.1s; }
+.tap-side:first-child { border-right: 1px solid var(--gray-mid); }
+.tap-side:active { background: var(--green-light); }
+.tap-score { font-family: var(--mono); font-size: 38px; font-weight: 500; line-height: 1; }
+.tap-label { font-size: 11px; color: var(--gray-dark); letter-spacing: 0.5px; text-transform: uppercase; }
+.tap-hint { font-size: 10px; color: var(--gray-dark); }
+
+/* CLASSEMENT */
+.ranking-row { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--gray); }
+.ranking-row:last-child { border-bottom: none; }
+.rank-num { font-family: var(--mono); font-size: 16px; font-weight: 500; text-align: center; }
+.rank-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.rank-1 { background: var(--gold-light); color: var(--gold); }
+.rank-2 { background: #e8e8e8; color: #666; }
+.rank-3 { background: #fde8d0; color: #b85c00; }
+.rank-name { font-size: 14px; font-weight: 500; }
+.rank-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.rank-poids { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+
+/* WHATSAPP */
+.wa-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+.wa-header { padding: 10px 14px; display: flex; align-items: center; gap: 10px; background: #075e54; color: white; }
+.wa-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+.wa-name { font-size: 14px; font-weight: 500; }
+.wa-phone { font-size: 11px; opacity: 0.75; font-family: var(--mono); }
+.wa-match-badge { margin-left: auto; background: rgba(255,255,255,0.15); font-size: 11px; padding: 2px 8px; border-radius: 10px; font-family: var(--mono); }
+.wa-body { padding: 12px 14px; }
+.wa-bubble { background: #e7ffd3; border-radius: 0 12px 12px 12px; padding: 10px 12px; font-size: 13px; line-height: 1.55; color: #1a1a18; margin-bottom: 10px; position: relative; max-width: 100%; word-break: break-word; }
+.wa-bubble::before { content: ''; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top-color: #e7ffd3; border-right-color: #e7ffd3; }
+.btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: #25d366; color: white; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font); text-decoration: none; transition: background 0.15s; }
+.btn-wa:hover { background: #1eb655; }
+.btn-wa svg { width: 18px; height: 18px; flex-shrink: 0; }
+.wa-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); padding: 12px 0 6px; }
+
+/* PLANNING */
+.planning-row { display: grid; grid-template-columns: 54px 60px 1fr 1fr; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--gray); font-size: 13px; }
+.planning-row:last-child { border-bottom: none; }
+.planning-row.repas { background: var(--orange-light); justify-content: center; grid-template-columns: 1fr; text-align: center; font-weight: 500; color: var(--orange); font-size: 13px; }
+.planning-row.done { opacity: 0.6; }
+.p-match { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.p-time { font-family: var(--mono); font-size: 12px; color: var(--green); font-weight: 500; }
+.p-teams { font-size: 12px; color: var(--text); }
+.p-score { font-family: var(--mono); font-size: 13px; font-weight: 500; text-align: right; }
+.p-score.win { color: var(--green-dark); }
+
+/* HEADER PAGES */
+.page-hero { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; }
+.page-hero .hero-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.page-hero h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+.page-hero p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+/* STATS GRID */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat-card { background: var(--white); border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 12px; text-align: center; }
+.stat-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--green-dark); }
+.stat-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* QUICK SCORE INPUT — taper style */
+.quick-input { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; gap: 8px; }
+.quick-team { flex: 1; font-size: 13px; font-weight: 500; text-align: center; line-height: 1.3; }
+.quick-score-area { display: flex; align-items: center; gap: 4px; }
+.btn-counter { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--gray-mid); background: var(--white); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 500; color: var(--text); transition: all 0.1s; user-select: none; }
+.btn-counter:active { background: var(--green-light); border-color: var(--green); transform: scale(0.92); }
+.count-display { font-family: var(--mono); font-size: 24px; font-weight: 500; width: 36px; text-align: center; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--green-dark); color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* SECTION LABEL */
+.section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); margin: 16px 0 8px; padding: 0 2px; }
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .match-teams { grid-template-columns: 1fr 48px 1fr; }
+  .team-name { font-size: 13px; }
+  .planning-row { grid-template-columns: 44px 52px 1fr auto; gap: 6px; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--gray-mid); border-radius: 2px; }
+
+/* AUTH OVERLAY */
+.auth-overlay { position: fixed; inset: 0; background: rgba(10,30,18,0.92); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.auth-box { background: var(--white); border-radius: 20px; padding: 32px 28px; max-width: 320px; width: 100%; text-align: center; }
+.auth-box h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.auth-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gray-mid); transition: all 0.15s; }
+.pin-dot.filled { background: var(--green); border-color: var(--green); }
+.pin-dot.error { background: var(--red); border-color: var(--red); animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-btn { height: 56px; border-radius: 12px; border: 1.5px solid var(--gray-mid); background: var(--white); font-size: 20px; font-weight: 500; cursor: pointer; font-family: var(--font); transition: all 0.1s; color: var(--text); }
+.pin-btn:active { background: var(--green-light); border-color: var(--green); transform: scale(0.94); }
+.pin-btn.del { font-size: 16px; color: var(--text-muted); }
+.pin-btn.cancel-btn { font-size: 13px; color: var(--text-muted); }
+
+/* ADMIN BADGE in nav */
+.admin-badge { font-size: 10px; background: #4dd98a; color: var(--green-dark); padding: 2px 7px; border-radius: 8px; font-weight: 600; margin-left: 6px; letter-spacing: 0.3px; cursor: pointer; }
+.admin-badge.locked { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); }
+
+/* Read-only overlay on tapper */
+.tap-locked-msg { text-align: center; padding: 14px; font-size: 13px; color: var(--text-muted); background: var(--gray); border-top: 1px solid var(--gray-mid); }
+
+/* Score limit warning */
+.score-limit { font-size: 11px; color: var(--orange); text-align: center; padding: 4px 0 0; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand" style="display:flex;align-items:center;gap:8px;">
+      P100 <span style="display:inline">25 Avril 2026</span>
+      <span class="admin-badge locked" id="admin-badge" onclick="toggleAdmin()" title="Mode organisateur">🔒 JAP</span>
+    </div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showPage('scores')" id="tab-scores">
+        <span class="tab-icon">⚡</span> Scores
+      </div>
+      <div class="nav-tab" onclick="showPage('planning')" id="tab-planning">
+        <span class="tab-icon">📅</span> Planning
+      </div>
+      <div class="nav-tab" onclick="showPage('classement')" id="tab-classement">
+        <span class="tab-icon">🏆</span> Classement
+      </div>
+      <div class="nav-tab" onclick="showPage('convocations')" id="tab-convocations">
+        <span class="tab-icon">📱</span> WhatsApp
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE SCORES -->
+<div id="page-scores" class="page active">
+  <div id="stats-bar" class="stats-grid"></div>
+  <div id="matches-container"></div>
+</div>
+
+<!-- PAGE PLANNING -->
+<div id="page-planning" class="page">
+  <div class="card">
+    <div class="card-header"><h3>📅 Planning du jour — 1 piste</h3></div>
+    <div id="planning-list"></div>
+  </div>
+</div>
+
+<!-- PAGE CLASSEMENT -->
+<div id="page-classement" class="page">
+  <div class="card">
+    <div class="card-header"><h3>🏆 Classement live</h3></div>
+    <div id="ranking-list"></div>
+  </div>
+</div>
+
+<!-- PAGE CONVOCATIONS -->
+<div id="page-convocations" class="page">
+  <div id="convocations-container"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- PIN AUTH OVERLAY -->
+<div class="auth-overlay" id="auth-overlay" style="display:none;">
+  <div class="auth-box">
+    <div style="font-size:32px;margin-bottom:12px;">🎾</div>
+    <h2>Mode organisateur</h2>
+    <p>Entrez le code JAP pour saisir les scores</p>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
+    </div>
+    <div class="pin-grid">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn cancel-btn" onclick="closeAuth()">Annuler</button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn del" onclick="pinDel()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOURNAMENT = {
+  name: "P100",
+  date: "25/04/2026",
+  startTime: "09:00",
+  matchDuration: 40,
+  minRest: 30,
+};
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+const PIN_CODE = "2604"; // Code PIN — à changer avant le tournoi
+const MAX_SCORE = 9;
+
+let isAdmin = false;
+let pinBuffer = "";
+
+function toggleAdmin() {
+  if (isAdmin) {
+    isAdmin = false;
+    updateAdminBadge();
+    renderScores();
+    showToast("Mode consultation activé");
+  } else {
+    openAuth();
+  }
+}
+
+function openAuth() {
+  pinBuffer = "";
+  updatePinDots();
+  document.getElementById("auth-overlay").style.display = "flex";
+}
+
+function closeAuth() {
+  pinBuffer = "";
+  updatePinDots();
+  document.getElementById("auth-overlay").style.display = "none";
+}
+
+function pinPress(digit) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  updatePinDots();
+  if (pinBuffer.length === 4) {
+    setTimeout(() => {
+      if (pinBuffer === PIN_CODE) {
+        isAdmin = true;
+        closeAuth();
+        updateAdminBadge();
+        renderScores();
+        showToast("Mode JAP activé ✓");
+      } else {
+        document.querySelectorAll(".pin-dot").forEach(d => {
+          d.classList.add("error");
+          d.classList.remove("filled");
+        });
+        setTimeout(() => {
+          pinBuffer = "";
+          document.querySelectorAll(".pin-dot").forEach(d => d.classList.remove("error","filled"));
+        }, 700);
+      }
+    }, 120);
+  }
+}
+
+function pinDel() {
+  if (pinBuffer.length > 0) {
+    pinBuffer = pinBuffer.slice(0, -1);
+    updatePinDots();
+  }
+}
+
+function updatePinDots() {
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById("dot-"+i);
+    dot.classList.toggle("filled", i < pinBuffer.length);
+    dot.classList.remove("error");
+  }
+}
+
+function updateAdminBadge() {
+  const b = document.getElementById("admin-badge");
+  if (isAdmin) {
+    b.textContent = "✏️ JAP";
+    b.classList.remove("locked");
+    b.title = "Mode organisateur actif — cliquer pour verrouiller";
+  } else {
+    b.textContent = "🔒 JAP";
+    b.classList.add("locked");
+    b.title = "Mode consultation — cliquer pour s'identifier";
+  }
+}
+
+const SEEDS = [
+  { id:1, name:"REMI / Jean-Arthur",   poids:29030, ts:"TS1",
+    j1:{nom:"REMI RICHELET",    tel:"0698513201"}, j2:{nom:"Jean-Arthur GLÉNAT", tel:"0661427946"} },
+  { id:2, name:"MATHIEU / benjamin",   poids:32518, ts:"TS2",
+    j1:{nom:"MATHIEU PINARD",   tel:"33615285307"}, j2:{nom:"benjamin PINARD",   tel:"33686561586"} },
+  { id:3, name:"Loïc / damien",        poids:45062, ts:"TS3",
+    j1:{nom:"Loïc ROBERT",      tel:"33659555173"}, j2:{nom:"damien GONTHIER",   tel:"0638105022"} },
+  { id:4, name:"Andrea / Lionel",      poids:61548, ts:"TS4",
+    j1:{nom:"Andrea BAIETTO",   tel:"0616461581"}, j2:{nom:"Lionel AUDISIO",     tel:"0618264586"} },
+  { id:5, name:"Anthony / julien",     poids:65269, ts:"Q1",
+    j1:{nom:"Anthony NORO",     tel:"0678618547"}, j2:{nom:"julien Pey-ravier",  tel:"33661089465"} },
+  { id:6, name:"Gaëtan / Gregory",     poids:74812, ts:"Q2",
+    j1:{nom:"Gaëtan DESOUTTER", tel:"33609641316"}, j2:{nom:"Gregory BEAL",      tel:"0644963716"} },
+  { id:7, name:"Arnaud / Hervé",       poids:159862, ts:"Q3",
+    j1:{nom:"Arnaud GUIROUVET", tel:"0629424953"}, j2:{nom:"Hervé PAUZE",        tel:"0628113478"} },
+  { id:8, name:"Tanneguy / EMMANUEL",  poids:226207, ts:"Q4",
+    j1:{nom:"Tanneguy DE BOURMONT", tel:"0619962076"}, j2:{nom:"EMMANUEL ROUSTAND","tel":"0643582003"} },
+];
+
+function seedName(id) { return SEEDS.find(s=>s.id===id)?.name || "?"; }
+
+const BRACKET = [
+  { id:"M1",  tour:"QF1",      rot:1,  heure:"09:00", pA:1, pB:8 },
+  { id:"M2",  tour:"QF2",      rot:2,  heure:"09:40", pA:3, pB:6 },
+  { id:"M3",  tour:"QF3",      rot:3,  heure:"10:20", pA:4, pB:7 },
+  { id:"M4",  tour:"QF4",      rot:4,  heure:"11:00", pA:2, pB:5 },
+  { id:"M5",  tour:"SF 1-4",   rot:5,  heure:"11:40", depA:["M1","win"],  depB:["M2","win"] },
+  { id:"M7",  tour:"SF 5-8",   rot:7,  heure:"12:20", depA:["M1","lose"], depB:["M2","lose"] },
+  { id:"REPAS", tour:"REPAS",  rot:null, heure:"13:00", fin:"14:00" },
+  { id:"M6",  tour:"SF 1-4",   rot:6,  heure:"14:00", depA:["M3","win"],  depB:["M4","win"] },
+  { id:"M8",  tour:"SF 5-8",   rot:8,  heure:"14:40", depA:["M3","lose"], depB:["M4","lose"] },
+  { id:"M11", tour:"3e place", rot:11, heure:"15:20", depA:["M5","lose"], depB:["M6","lose"] },
+  { id:"M9",  tour:"5e place", rot:9,  heure:"16:00", depA:["M7","win"],  depB:["M8","win"] },
+  { id:"M10", tour:"7e place", rot:10, heure:"16:40", depA:["M7","lose"], depB:["M8","lose"] },
+  { id:"M12", tour:"Finale",   rot:12, heure:"17:20", depA:["M5","win"],  depB:["M6","win"] },
+];
+
+// State
+let scores = JSON.parse(localStorage.getItem("p100_scores") || "{}");
+// scores[matchId] = { a: number, b: number, locked: bool }
+
+function saveScores() { localStorage.setItem("p100_scores", JSON.stringify(scores)); }
+
+function normTel(t) {
+  if (!t) return null;
+  let s = String(t).replace(/[\s\-\.]/g,"");
+  if (s.startsWith("33")) return s;
+  if (s.startsWith("0")) return "33" + s.slice(1);
+  return s;
+}
+
+// Resolve team name for a match (accounting for deps)
+function resolveTeam(match, side) {
+  const dep = side === "A" ? match.depA : match.depB;
+  const seedId = side === "A" ? match.pA : match.pB;
+  if (seedId) return seedName(seedId);
+  if (dep) {
+    const [srcId, outcome] = dep;
+    const src = BRACKET.find(m=>m.id===srcId);
+    const sc = scores[srcId];
+    if (!sc || !sc.locked) return outcome==="win" ? `Gagnant ${srcId}` : `Perdant ${srcId}`;
+    const win = sc.a > sc.b ? resolveTeam(src,"A") : resolveTeam(src,"B");
+    const lose = sc.a < sc.b ? resolveTeam(src,"A") : resolveTeam(src,"B");
+    return outcome==="win" ? win : lose;
+  }
+  return "?";
+}
+
+function getSeedFromName(name) {
+  return SEEDS.find(s=>s.name===name);
+}
+
+function resolveScore(match) { return scores[match.id] || {a:"",b:""}; }
+function isLocked(mid) { return scores[mid]?.locked; }
+
+// ─── RENDER SCORES PAGE ─────────────────────────────────────────────────────
+function renderScores() {
+  const real = BRACKET.filter(m=>m.id!=="REPAS");
+  const done = real.filter(m=>isLocked(m.id)).length;
+  const live = real.find(m=>!isLocked(m.id));
+
+  document.getElementById("stats-bar").innerHTML = `
+    <div class="stat-card"><div class="stat-val">${done}</div><div class="stat-label">Terminés</div></div>
+    <div class="stat-card"><div class="stat-val">${real.length - done}</div><div class="stat-label">Restants</div></div>
+    <div class="stat-card"><div class="stat-val">${live ? live.heure : "—"}</div><div class="stat-label">Prochain</div></div>
+  `;
+
+  const container = document.getElementById("matches-container");
+  container.innerHTML = "";
+
+  // Group by phase
+  const phases = [
+    { label: "Quarts de finale", ids: ["M1","M2","M3","M4"] },
+    { label: "Demi-finales", ids: ["M5","M6","M7","M8"] },
+    { label: "Finales & Consolations", ids: ["M11","M12","M9","M10"] },
+  ];
+
+  for (const phase of phases) {
+    const phaseMatches = BRACKET.filter(m=>phase.ids.includes(m.id));
+    const allDone = phaseMatches.every(m=>isLocked(m.id));
+    const label = document.createElement("div");
+    label.className = "section-label";
+    label.textContent = phase.label;
+    container.appendChild(label);
+    for (const match of phaseMatches) {
+      container.appendChild(buildMatchCard(match));
+    }
+  }
+}
+
+function buildMatchCard(match) {
+  const sc = resolveScore(match);
+  const locked = isLocked(match.id);
+  const teamA = resolveTeam(match, "A");
+  const teamB = resolveTeam(match, "B");
+  const teamsKnown = !teamA.includes("Gagnant") && !teamA.includes("Perdant") && !teamB.includes("Gagnant") && !teamB.includes("Perdant");
+
+  const div = document.createElement("div");
+  div.className = "match-card";
+  div.id = "mcard-" + match.id;
+
+  let statusDot = `<div class="match-status-dot ${locked?"done":teamsKnown?"live":""}"></div>`;
+
+  div.innerHTML = `
+    <div class="match-header">
+      ${statusDot}
+      <span class="match-label">${match.id}</span>
+      <span class="match-tour">${match.tour}</span>
+      <span class="match-time">${match.heure}</span>
+    </div>
+  `;
+
+  if (locked) {
+    const winA = sc.a > sc.b;
+    div.innerHTML += `
+      <div class="match-body">
+        <div class="match-teams">
+          <div class="team-name" style="font-weight:${winA?600:400};color:${winA?"var(--green-dark)":"var(--text-muted)"}">${teamA}</div>
+          <div class="score-block">
+            <div class="score-display">
+              <span class="score-num" style="background:${winA?"var(--green-light)":"var(--gray)"};color:${winA?"var(--green-dark)":"var(--text-muted)"}">${sc.a}</span>
+              <span class="score-sep">–</span>
+              <span class="score-num" style="background:${!winA?"var(--green-light)":"var(--gray)"};color:${!winA?"var(--green-dark)":"var(--text-muted)"}">${sc.b}</span>
+            </div>
+          </div>
+          <div class="team-name right" style="font-weight:${!winA?600:400};color:${!winA?"var(--green-dark)":"var(--text-muted)"}">${teamB}</div>
+        </div>
+      </div>
+      <div class="winner-banner"><span class="trophy">🏆</span> ${winA?teamA:teamB}</div>
+      ${isAdmin ? `<div style="padding:8px 14px 10px;"><button class="btn-score btn-reset" style="width:100%;font-size:12px" onclick="unlockMatch('${match.id}')">Modifier le score</button></div>` : ""}
+    `;
+  } else {
+    // Counter input
+    const curA = sc.a !== "" ? parseInt(sc.a) : 0;
+    const curB = sc.b !== "" ? parseInt(sc.b) : 0;
+    const atMaxA = curA >= MAX_SCORE;
+    const atMaxB = curB >= MAX_SCORE;
+    const canValidate = curA !== curB;
+
+    div.innerHTML += `
+      <div class="match-body">
+        <div class="match-teams">
+          <div class="team-name">${teamA}</div>
+          <div class="score-block">
+            <div class="score-display">
+              <span class="score-num" id="disp-${match.id}-a" style="${atMaxA?"background:var(--green-light);color:var(--green-dark);":""};">${curA}</span>
+              <span class="score-sep">–</span>
+              <span class="score-num" id="disp-${match.id}-b" style="${atMaxB?"background:var(--green-light);color:var(--green-dark);":""};">${curB}</span>
+            </div>
+            ${(atMaxA||atMaxB)?`<div class="score-limit">max 9 pts</div>`:""}
+          </div>
+          <div class="team-name right">${teamB}</div>
+        </div>
+      </div>
+      ${isAdmin ? `
+      <div class="score-tapper">
+        <div class="tap-side${atMaxA?" ":" "}" id="tap-${match.id}-a" onclick="tapScore('${match.id}','a')" style="${atMaxA?"opacity:0.35;pointer-events:none;":""}">
+          <div class="tap-score" id="big-${match.id}-a">${curA}</div>
+          <div class="tap-label">${atMaxA?"MAXIMUM":"Point pour"}</div>
+          <div class="tap-hint">${teamA.split("/")[0].trim()}</div>
+        </div>
+        <div class="tap-side" id="tap-${match.id}-b" onclick="tapScore('${match.id}','b')" style="${atMaxB?"opacity:0.35;pointer-events:none;":""}">
+          <div class="tap-score" id="big-${match.id}-b">${curB}</div>
+          <div class="tap-label">${atMaxB?"MAXIMUM":"Point pour"}</div>
+          <div class="tap-hint">${teamB.split("/")[0].trim()}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;padding:10px 14px;">
+        <button class="btn-score btn-reset" onclick="resetMatch('${match.id}')">↺ Reset</button>
+        <button class="btn-score btn-validate" onclick="lockMatch('${match.id}')" ${canValidate?"":"disabled"}>
+          Valider ${curA}–${curB}
+        </button>
+      </div>
+      ` : `
+      <div class="tap-locked-msg">
+        🔒 Score en cours · <span style="color:var(--green);font-weight:500;cursor:pointer;" onclick="openAuth()">Saisie réservée au JAP</span>
+      </div>
+      `}
+    `;
+  }
+  return div;
+}
+
+function tapScore(mid, side) {
+  if (!isAdmin) { openAuth(); return; }
+  if (!scores[mid]) scores[mid] = {a:0, b:0};
+  const cur = parseInt(scores[mid][side]) || 0;
+  if (cur >= MAX_SCORE) {
+    showToast("Score maximum : 9");
+    return;
+  }
+  scores[mid][side] = cur + 1;
+  saveScores();
+  const card = document.getElementById("mcard-"+mid);
+  if (card) {
+    const newCard = buildMatchCard(BRACKET.find(m=>m.id===mid));
+    card.replaceWith(newCard);
+  }
+  updateAllDeps(mid);
+  renderPlanning();
+  renderClassement();
+}
+
+function resetMatch(mid) {
+  if (!isAdmin) { openAuth(); return; }
+  scores[mid] = {a:0, b:0};
+  saveScores();
+  renderScores();
+  renderPlanning();
+  renderClassement();
+}
+
+function lockMatch(mid) {
+  if (!isAdmin) { openAuth(); return; }
+  const sc = scores[mid];
+  if (!sc || sc.a === sc.b) return;
+  scores[mid].locked = true;
+  saveScores();
+  showToast("Score validé ✓");
+  renderScores();
+  renderPlanning();
+  renderClassement();
+  renderConvocations();
+}
+
+function unlockMatch(mid) {
+  if (!isAdmin) { openAuth(); return; }
+  if (scores[mid]) scores[mid].locked = false;
+  saveScores();
+  renderScores();
+  renderPlanning();
+  renderClassement();
+}
+
+function updateAllDeps(changedId) {
+  // Cascade: re-render dependent matches
+  for (const m of BRACKET) {
+    if (m.depA?.[0]===changedId || m.depB?.[0]===changedId) {
+      const card = document.getElementById("mcard-"+m.id);
+      if (card) {
+        const newCard = buildMatchCard(m);
+        card.replaceWith(newCard);
+      }
+    }
+  }
+}
+
+// ─── PLANNING ────────────────────────────────────────────────────────────────
+function renderPlanning() {
+  const list = document.getElementById("planning-list");
+  if (!list) return;
+  list.innerHTML = "";
+  for (const m of BRACKET) {
+    const row = document.createElement("div");
+    if (m.id === "REPAS") {
+      row.className = "planning-row repas";
+      row.innerHTML = `🍽 Repas — 13:00 à 14:00`;
+      list.appendChild(row); continue;
+    }
+    const sc = resolveScore(m);
+    const locked = isLocked(m.id);
+    const tA = resolveTeam(m,"A"), tB = resolveTeam(m,"B");
+    const fin = addMin(m.heure, TOURNAMENT.matchDuration);
+    row.className = "planning-row" + (locked?" done":"");
+    let scoreHtml = "";
+    if (locked) {
+      const wA = sc.a > sc.b;
+      scoreHtml = `<span class="p-score win">${sc.a}–${sc.b}</span>`;
+    } else {
+      scoreHtml = `<span class="p-score" style="color:var(--gray-dark)">–</span>`;
+    }
+    row.innerHTML = `
+      <span class="p-match">${m.id}</span>
+      <span class="p-time">${m.heure}</span>
+      <span class="p-teams">${tA} <span style="color:var(--gray-dark);font-size:11px">vs</span> ${tB}</span>
+      ${scoreHtml}
+    `;
+    list.appendChild(row);
+  }
+}
+
+function addMin(time, min) {
+  const [h,m] = time.split(":").map(Number);
+  const total = h*60+m+min;
+  return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");
+}
+
+// ─── CLASSEMENT ──────────────────────────────────────────────────────────────
+function computeClassement() {
+  const finale = BRACKET.find(m=>m.id==="M12");
+  const sf14_m5 = BRACKET.find(m=>m.id==="M5");
+  const sf14_m6 = BRACKET.find(m=>m.id==="M6");
+  const sf58_m7 = BRACKET.find(m=>m.id==="M7");
+  const sf58_m8 = BRACKET.find(m=>m.id==="M8");
+  const m3rd = BRACKET.find(m=>m.id==="M11");
+  const m5th = BRACKET.find(m=>m.id==="M9");
+  const m7th = BRACKET.find(m=>m.id==="M10");
+
+  function w(m) { const sc=scores[m.id]; if(!sc?.locked) return null; return sc.a>sc.b?resolveTeam(m,"A"):resolveTeam(m,"B"); }
+  function l(m) { const sc=scores[m.id]; if(!sc?.locked) return null; return sc.a<sc.b?resolveTeam(m,"A"):resolveTeam(m,"B"); }
+  function winner(m3) { const sc=scores[m3.id]; if(!sc?.locked) return null; return sc.a>sc.b?resolveTeam(m3,"A"):resolveTeam(m3,"B"); }
+  function loser(m3) { const sc=scores[m3.id]; if(!sc?.locked) return null; return sc.a<sc.b?resolveTeam(m3,"A"):resolveTeam(m3,"B"); }
+
+  return [
+    { place:1, name: w(finale) || "?", phase: isLocked("M12") ? "Champion" : "Finaliste attendu" },
+    { place:2, name: l(finale) || "?", phase: isLocked("M12") ? "Finaliste" : "" },
+    { place:3, name: winner(m3rd) || "?", phase: "3e place" },
+    { place:4, name: loser(m3rd) || "?", phase: "4e place" },
+    { place:5, name: winner(m5th) || "?", phase: "5e place" },
+    { place:6, name: loser(m5th) || "?", phase: "6e place" },
+    { place:7, name: winner(m7th) || "?", phase: "7e place" },
+    { place:8, name: loser(m7th) || "?", phase: "8e place" },
+  ];
+}
+
+function renderClassement() {
+  const list = document.getElementById("ranking-list");
+  if (!list) return;
+  const classement = computeClassement();
+  const icons = {1:"🥇",2:"🥈",3:"🥉"};
+  list.innerHTML = classement.map(r => {
+    const seed = SEEDS.find(s=>s.name===r.name);
+    return `<div class="ranking-row">
+      <div class="rank-badge ${r.place<=3?"rank-"+r.place:""}" style="${r.place>3?"background:var(--gray);color:var(--text-muted)":""}">
+        ${icons[r.place] || r.place}
+      </div>
+      <div>
+        <div class="rank-name" style="color:${r.name==="?"?"var(--gray-dark)":"var(--text)"}">${r.name}</div>
+        <div class="rank-sub">${r.phase}${seed?" — "+seed.ts:""}</div>
+      </div>
+      <div class="rank-poids">${seed ? seed.poids.toLocaleString("fr") : ""}</div>
+    </div>`;
+  }).join("");
+}
+
+// ─── CONVOCATIONS ─────────────────────────────────────────────────────────────
+function getFirstMatchTime(teamName) {
+  for (const m of BRACKET) {
+    if (m.id==="REPAS") continue;
+    if ((resolveTeam(m,"A")===teamName || resolveTeam(m,"B")===teamName) && ["QF1","QF2","QF3","QF4"].includes(m.tour)) {
+      return m.heure;
+    }
+  }
+  return null;
+}
+
+function getNextMatch(teamName) {
+  for (const m of BRACKET) {
+    if (m.id==="REPAS") continue;
+    if (!["QF1","QF2","QF3","QF4"].includes(m.tour) && !isLocked(m.id)) {
+      const ta = resolveTeam(m,"A"), tb = resolveTeam(m,"B");
+      if (ta===teamName || tb===teamName) {
+        if (!ta.includes("Gagnant") && !ta.includes("Perdant")) return m;
+      }
+    }
+  }
+  return null;
+}
+
+function buildWaMsg(joueur, teamName, isNext, matchInfo) {
+  if (!matchInfo) return null;
+  const heure = matchInfo.heure;
+  const match = matchInfo.id;
+  if (isNext) {
+    return `Bonjour ${joueur} 👋 Votre prochain match P100 (${match}) est à ${heure}. Soyez sur la piste 15 min avant. Bonne chance ! 🎾`;
+  }
+  return `Bonjour ${joueur} 👋 Votre 1er match P100 (${match}) commence à ${heure}. Merci d'être sur la piste 20 min avant. Bonne chance ! 🎾`;
+}
+
+function waLink(tel, msg) {
+  const cleaned = normTel(tel);
+  if (!cleaned) return null;
+  const encoded = encodeURIComponent(msg);
+  return `https://wa.me/${cleaned}?text=${encoded}`;
+}
+
+function renderConvocations() {
+  const container = document.getElementById("convocations-container");
+  if (!container) return;
+  container.innerHTML = "";
+
+  // Section 1er match
+  const s1 = document.createElement("div");
+  s1.className = "wa-section-title";
+  s1.textContent = "1er match — à envoyer le matin";
+  container.appendChild(s1);
+
+  for (const seed of SEEDS) {
+    const qfMatch = BRACKET.find(m =>
+      !m.depA && (m.pA===seed.id || m.pB===seed.id)
+    );
+    if (!qfMatch) continue;
+
+    for (const side of ["j1","j2"]) {
+      const j = seed[side];
+      const msg = buildWaMsg(j.nom.split(" ")[0], seed.name, false, qfMatch);
+      const link = waLink(j.tel, msg);
+      const initials = j.nom.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+      const card = document.createElement("div");
+      card.className = "wa-card";
+      card.innerHTML = `
+        <div class="wa-header">
+          <div class="wa-avatar">${initials}</div>
+          <div>
+            <div class="wa-name">${j.nom}</div>
+            <div class="wa-phone">${j.tel || "—"}</div>
+          </div>
+          <div class="wa-match-badge">${qfMatch.id} · ${qfMatch.heure}</div>
+        </div>
+        <div class="wa-body">
+          <div class="wa-bubble">${msg}</div>
+          ${link
+            ? `<a href="${link}" class="btn-wa" target="_blank">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                Ouvrir WhatsApp
+              </a>`
+            : `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:8px 0;">Numéro manquant</div>`
+          }
+        </div>
+      `;
+      container.appendChild(card);
+    }
+  }
+
+  // Section matchs suivants (après QF)
+  const hasResults = BRACKET.filter(m=>["QF1","QF2","QF3","QF4"].includes(m.tour)).some(m=>isLocked(m.id));
+  if (hasResults) {
+    const s2 = document.createElement("div");
+    s2.className = "wa-section-title";
+    s2.style.marginTop = "20px";
+    s2.textContent = "Match suivant — à envoyer après les QF";
+    container.appendChild(s2);
+
+    for (const seed of SEEDS) {
+      const nextMatch = getNextMatch(seed.name);
+      if (!nextMatch) continue;
+      for (const side of ["j1","j2"]) {
+        const j = seed[side];
+        const msg = buildWaMsg(j.nom.split(" ")[0], seed.name, true, nextMatch);
+        const link = waLink(j.tel, msg);
+        const initials = j.nom.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+        const card = document.createElement("div");
+        card.className = "wa-card";
+        card.innerHTML = `
+          <div class="wa-header" style="background:#0f6e56;">
+            <div class="wa-avatar">${initials}</div>
+            <div><div class="wa-name">${j.nom}</div><div class="wa-phone">${j.tel||"—"}</div></div>
+            <div class="wa-match-badge">${nextMatch.id} · ${nextMatch.heure}</div>
+          </div>
+          <div class="wa-body">
+            <div class="wa-bubble">${msg}</div>
+            ${link
+              ? `<a href="${link}" class="btn-wa" style="background:#0f6e56;" target="_blank">
+                  <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  Envoyer le prochain match
+                </a>`
+              : ""
+            }
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+  }
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("page-"+page).classList.add("active");
+  document.getElementById("tab-"+page).classList.add("active");
+
+  if (page==="planning") renderPlanning();
+  if (page==="classement") renderClassement();
+  if (page==="convocations") renderConvocations();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderScores();
+</script>
+</body>
+</html>
